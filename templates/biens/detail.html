@@ -6,7 +6,7 @@
 <p>Adresse: {{ bien.adresse }}</p>
 <p>Ville: {{ bien.ville }}</p>
 <p>Surface: {{ bien.surface }} m²</p>
-<p>Client: {{ bien.client.nom }}</p>
+<p>Proprietaire: {{ bien.client.nom }}</p>
 <p>Actif: {% if bien.actif %}Oui{% else %}Non{% endif %}</p>
 <a href="{% url 'bien_update' bien.id %}" class="btn btn-secondary">Modifier</a>
 <a href="{% url 'bien_delete' bien.id %}" class="btn btn-danger">Supprimer</a>

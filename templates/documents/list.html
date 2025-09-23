@@ -18,7 +18,7 @@
                 <thead>
                     <tr>
                         <th>Nom</th>
-                        <th>Client</th>
+                        <th>Proprietaire</th>
                         <th>Date upload</th>
                         <th>Date expiration</th>
                         <th>Fichier</th>
@@ -38,7 +38,7 @@
                             </a>
                         </td>
                         <td>
-                            <a href="{% url 'document_edit' doc.id %}" class="btn btn-warning btn-sm">Modifier</a>
+                            <a href="{% url 'document_update' doc.id %}" class="btn btn-warning btn-sm">Modifier</a>
                             <a href="{% url 'document_delete' doc.id %}" class="btn btn-danger btn-sm">Supprimer</a>
                         </td>
                     </tr>

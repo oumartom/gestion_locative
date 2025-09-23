@@ -683,7 +683,7 @@ from .forms import DocumentForm
 def document_create_view(request):
     accessible_clients = request.user.get_accessible_clients()
     if request.method == 'POST':
-        form = DocumentForm(request.POST, request.FILES)
+        form = DocumentForm(request.user, request.POST, request.FILES)
         if form.is_valid():
             document = form.save(commit=False)
             if document.client not in accessible_clients:
@@ -693,9 +693,9 @@ def document_create_view(request):
             messages.success(request, "Document créé avec succès.")
             return redirect('document_list')
     else:
-        form = DocumentForm()
-        form.fields['client'].queryset = accessible_clients
+        form = DocumentForm(request.user)
     return render(request, 'documents/form.html', {'form': form, 'title': 'Créer un document'})
+
 
 
 @login_required
@@ -704,7 +704,7 @@ def document_update_view(request, pk):
     accessible_clients = request.user.get_accessible_clients()
     document = get_object_or_404(Document, pk=pk)
     if request.method == 'POST':
-        form = DocumentForm(request.POST, request.FILES, instance=document)
+        form = DocumentForm(request.user, request.POST, request.FILES, instance=document)
         if form.is_valid():
             document = form.save(commit=False)
             if document.client not in accessible_clients:
@@ -714,9 +714,14 @@ def document_update_view(request, pk):
             messages.success(request, "Document modifié avec succès.")
             return redirect('document_list')
     else:
-        form = DocumentForm(instance=document)
-        form.fields['client'].queryset = accessible_clients
+        form = DocumentForm(request.user, instance=document)
     return render(request, 'documents/form.html', {'form': form, 'title': 'Modifier le document'})
+
+@login_required
+def document_list_view(request):
+    accessible_clients = request.user.get_accessible_clients()
+    documents = Document.objects.filter(client__in=accessible_clients)
+    return render(request, 'documents/list.html', {'documents': documents})
 
 
 @login_required
@@ -735,6 +740,19 @@ def document_delete_view(request, pk):
         messages.success(request, "Document supprimé avec succès.")
         return redirect('document_list')
     return render(request, 'documents/confirm_delete.html', {'document': document})
+
+from django.http import FileResponse, Http404
+import os
+from django.conf import settings
+
+@login_required
+def document_download_view(request, pk):
+    document = get_object_or_404(Document, pk=pk)
+    file_path = document.fichier.path
+    if os.path.exists(file_path):
+        return FileResponse(open(file_path, 'rb'), as_attachment=True, filename=document.nom)
+    else:
+        raise Http404("Fichier introuvable")
 
 # from django.shortcuts import render, redirect, get_object_or_404
 # from django.contrib import messages

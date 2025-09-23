@@ -344,8 +344,34 @@ class PaiementForm(forms.ModelForm):
         return mois
 
 # Document
+from django import forms
+from .models import Document, Bail, Locataire, BienImmobilier
+
 class DocumentForm(forms.ModelForm):
     class Meta:
         model = Document
-        fields = ['nom', 'client', 'fichier', 'date_expiration']
-        widgets = {f.name: forms.TextInput(attrs={'class': 'form-control'}) for f in model._meta.fields if f.name not in ['id', 'fichier']}
+        fields = [
+            'client', 'bail', 'locataire', 'bien',
+            'nom', 'type_document', 'fichier',
+            'date_document', 'date_expiration', 'description'
+        ]
+        widgets = {
+            'client': forms.Select(attrs={'class': 'form-select'}),
+            'bail': forms.Select(attrs={'class': 'form-select'}),
+            'locataire': forms.Select(attrs={'class': 'form-select'}),
+            'bien': forms.Select(attrs={'class': 'form-select'}),
+            'nom': forms.TextInput(attrs={'class': 'form-control'}),
+            'type_document': forms.Select(attrs={'class': 'form-select'}),
+            'fichier': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'date_document': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'date_expiration': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Limiter l’accès aux clients et leurs données
+        self.fields['client'].queryset = user.get_accessible_clients()
+        self.fields['bail'].queryset = Bail.objects.filter(unite_locative__bien__client__in=user.get_accessible_clients())
+        self.fields['locataire'].queryset = Locataire.objects.filter(client__in=user.get_accessible_clients())
+        self.fields['bien'].queryset = BienImmobilier.objects.filter(client__in=user.get_accessible_clients())

@@ -2,7 +2,7 @@
 {% block page_title %}Détails Document{% endblock %}
 {% block content %}
 <h3>Document: {{ document.nom }}</h3>
-<p>Client: {{ document.client.nom }}</p>
+<p>Proprietaire: {{ document.client.nom }}</p>
 <p>Date d'expiration: {{ document.date_expiration|date:"d/m/Y" }}</p>
 <p>Fichier: <a href="{{ document.fichier.url }}" target="_blank">{{ document.fichier.name }}</a></p>
 <a href="{% url 'document_update' document.id %}" class="btn btn-secondary">Modifier</a>

@@ -10,7 +10,7 @@
         </div>
         <div class="card-body">
             <p><strong>Locataire :</strong> {{ paiement.bail.locataire.nom }} {{ paiement.bail.locataire.prenom }}</p>
-            <p><strong>Client :</strong> {{ paiement.bail.unite_locative.bien.client.nom }}</p>
+            <p><strong>Proprietaire :</strong> {{ paiement.bail.unite_locative.bien.client.nom }}</p>
             <p><strong>Bien / Unité :</strong> {{ paiement.bail.unite_locative.bien.nom }} / {{ paiement.bail.unite_locative.nom }}</p>
             <p><strong>Mois concerné :</strong> {{ paiement.mois_concerne|date:"m/Y" }}</p>
             <p><strong>Loyer attendu :</strong> {{ paiement.montant_attendu }} FCFA</p>
